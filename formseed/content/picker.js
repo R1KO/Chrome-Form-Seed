@@ -141,7 +141,7 @@ const FormSeedPicker = (() => {
     let current = el;
     while (current && current !== document.body) {
       if (current.matches('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) {
-        if (FormSeedFieldDetector.isFieldFillable(current)) {
+        if (FormSeedFieldDetector.isFieldPickable(current)) {
           return current;
         }
       }
@@ -171,6 +171,8 @@ const FormSeedPicker = (() => {
     popoverEl = document.createElement('div');
     popoverEl.className = 'formseed-picker-popover';
 
+    const isToggle = el.type === 'checkbox' || el.type === 'radio';
+
     popoverEl.innerHTML = `
       <h4>Configure Field</h4>
       <label>Label</label>
@@ -179,22 +181,30 @@ const FormSeedPicker = (() => {
       <label>Selector</label>
       <input type="text" id="fs-picker-selector" value="${escapeAttr(selectorInfo.selector)}">
 
-      <label>Fill Type</label>
-      <select id="fs-picker-filltype">
-        <option value="faker" ${detection.fakerMethod ? 'selected' : ''}>Faker (random)</option>
-        <option value="fixed">Fixed value</option>
-      </select>
+      ${isToggle ? `
+        <label>State</label>
+        <select id="fs-picker-toggle-state">
+          <option value="true">Checked</option>
+          <option value="false">Unchecked</option>
+        </select>
+      ` : `
+        <label>Fill Type</label>
+        <select id="fs-picker-filltype">
+          <option value="faker" ${detection.fakerMethod ? 'selected' : ''}>Faker (random)</option>
+          <option value="fixed">Fixed value</option>
+        </select>
 
-      <div id="fs-picker-faker-group">
-        <label>Faker Method</label>
-        <input type="text" id="fs-picker-faker" value="${escapeAttr(detection.fakerMethod || 'lorem.word')}"
-          autocomplete="off" placeholder="e.g. internet.email">
-      </div>
+        <div id="fs-picker-faker-group">
+          <label>Faker Method</label>
+          <input type="text" id="fs-picker-faker" value="${escapeAttr(detection.fakerMethod || 'lorem.word')}"
+            autocomplete="off" placeholder="e.g. internet.email">
+        </div>
 
-      <div id="fs-picker-fixed-group" style="display:none">
-        <label>Fixed Value</label>
-        <input type="text" id="fs-picker-value" placeholder="Enter fixed value">
-      </div>
+        <div id="fs-picker-fixed-group" style="display:none">
+          <label>Fixed Value</label>
+          <input type="text" id="fs-picker-value" placeholder="Enter fixed value">
+        </div>
+      `}
 
       <div class="formseed-picker-popover-actions">
         <button class="formseed-picker-popover-btn formseed-picker-popover-btn-test">Test</button>
@@ -210,29 +220,31 @@ const FormSeedPicker = (() => {
 
     document.body.appendChild(popoverEl);
 
-    // Fill type toggle
-    const fillTypeSelect = popoverEl.querySelector('#fs-picker-filltype');
-    const fakerGroup = popoverEl.querySelector('#fs-picker-faker-group');
-    const fixedGroup = popoverEl.querySelector('#fs-picker-fixed-group');
+    // Fill type toggle (not for checkbox/radio)
+    if (!isToggle) {
+      const fillTypeSelect = popoverEl.querySelector('#fs-picker-filltype');
+      const fakerGroup = popoverEl.querySelector('#fs-picker-faker-group');
+      const fixedGroup = popoverEl.querySelector('#fs-picker-fixed-group');
 
-    fillTypeSelect.addEventListener('change', () => {
-      if (fillTypeSelect.value === 'faker') {
-        fakerGroup.style.display = '';
-        fixedGroup.style.display = 'none';
-      } else {
-        fakerGroup.style.display = 'none';
-        fixedGroup.style.display = '';
-      }
-    });
+      fillTypeSelect.addEventListener('change', () => {
+        if (fillTypeSelect.value === 'faker') {
+          fakerGroup.style.display = '';
+          fixedGroup.style.display = 'none';
+        } else {
+          fakerGroup.style.display = 'none';
+          fixedGroup.style.display = '';
+        }
+      });
 
-    // Faker autocomplete
-    const fakerInput = popoverEl.querySelector('#fs-picker-faker');
-    fakerInput.addEventListener('input', () => {
-      showAutocomplete(fakerInput);
-    });
-    fakerInput.addEventListener('focus', () => {
-      showAutocomplete(fakerInput);
-    });
+      // Faker autocomplete
+      const fakerInput = popoverEl.querySelector('#fs-picker-faker');
+      fakerInput.addEventListener('input', () => {
+        showAutocomplete(fakerInput);
+      });
+      fakerInput.addEventListener('focus', () => {
+        showAutocomplete(fakerInput);
+      });
+    }
 
     // Test button
     popoverEl.querySelector('.formseed-picker-popover-btn-test').addEventListener('click', () => {
@@ -252,13 +264,19 @@ const FormSeedPicker = (() => {
         selector: popoverEl.querySelector('#fs-picker-selector').value,
         selectorType: selectorInfo.selectorType,
         label: popoverEl.querySelector('#fs-picker-label').value,
-        fillType: fillTypeSelect.value,
       };
 
-      if (field.fillType === 'faker') {
-        field.fakerMethod = popoverEl.querySelector('#fs-picker-faker').value;
+      if (isToggle) {
+        field.fillType = 'fixed';
+        field.value = popoverEl.querySelector('#fs-picker-toggle-state').value;
       } else {
-        field.value = popoverEl.querySelector('#fs-picker-value').value;
+        const fillTypeSelect = popoverEl.querySelector('#fs-picker-filltype');
+        field.fillType = fillTypeSelect.value;
+        if (field.fillType === 'faker') {
+          field.fakerMethod = popoverEl.querySelector('#fs-picker-faker').value;
+        } else {
+          field.value = popoverEl.querySelector('#fs-picker-value').value;
+        }
       }
 
       pickedFields.push(field);

@@ -168,6 +168,22 @@
   cursor: crosshair !important;
 }
 
+.formseed-picker-popover,
+.formseed-picker-popover *,
+.formseed-picker-bar,
+.formseed-picker-bar * {
+  cursor: default !important;
+}
+
+.formseed-picker-popover button,
+.formseed-picker-bar button {
+  cursor: pointer !important;
+}
+
+.formseed-picker-popover input {
+  cursor: text !important;
+}
+
 .formseed-picker-highlight {
   outline: 2px dashed #00ff88 !important;
   outline-offset: 2px;

@@ -447,6 +447,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       .filter(t => t.url && !t.url.startsWith('chrome://') && !t.url.startsWith('chrome-extension://'))
       .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
     if (!tab) return;
+    // Switch to target tab so user can interact with picker
+    await chrome.tabs.update(tab.id, { active: true });
     chrome.runtime.sendMessage({ action: 'injectPicker', tabId: tab.id });
   });
 
@@ -545,6 +547,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     e.target.value = '';
   });
+
+  // ========== PENDING ACTIONS ==========
+
+  const pending = await chrome.storage.local.get('pendingAction');
+  if (pending.pendingAction === 'openNewTemplate') {
+    await chrome.storage.local.remove('pendingAction');
+    // Switch to templates tab
+    tabs.forEach(t => t.classList.remove('active'));
+    tabContents.forEach(tc => tc.classList.remove('active'));
+    document.querySelector('[data-tab="templates"]').classList.add('active');
+    document.getElementById('tab-templates').classList.add('active');
+    openTplModal();
+  }
 
   // ========== HELPERS ==========
 

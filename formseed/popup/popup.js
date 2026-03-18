@@ -115,6 +115,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.close();
   });
 
+  // New Template — open options on Templates tab with new template modal
+  document.getElementById('btn-new-template').addEventListener('click', () => {
+    chrome.storage.local.set({ pendingAction: 'openNewTemplate' }, () => {
+      chrome.runtime.openOptionsPage();
+      window.close();
+    });
+  });
+
   // Options
   btnOptions.addEventListener('click', () => {
     chrome.runtime.openOptionsPage();

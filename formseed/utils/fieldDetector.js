@@ -121,6 +121,18 @@ const FormSeedFieldDetector = (() => {
   }
 
   /**
+   * Check if a field is pickable (fillable + checkbox/radio).
+   */
+  function isFieldPickable(el) {
+    if (el.disabled) return false;
+    if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.type === 'reset') return false;
+    if (el.type === 'file') return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    return true;
+  }
+
+  /**
    * Detect the semantic type of a field.
    * Returns { fakerMethod, confidence, detectedBy }.
    */
@@ -264,6 +276,7 @@ const FormSeedFieldDetector = (() => {
     window.FormSeedFieldDetector = {
       getAllFields,
       isFieldFillable,
+      isFieldPickable,
       detectFieldType,
       generateSelector,
       getAssociatedLabelText,

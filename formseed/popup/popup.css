@@ -173,6 +173,12 @@ body {
   padding: 16px 0;
 }
 
+.btn-new-tpl {
+  width: 100%;
+  margin-top: 8px;
+  justify-content: center;
+}
+
 /* Divider */
 .divider {
   height: 1px;

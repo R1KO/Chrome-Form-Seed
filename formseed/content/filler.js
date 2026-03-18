@@ -15,22 +15,30 @@ const FormSeedFiller = (() => {
    * Fill a single field with a value.
    */
   function fillField(el, value) {
-    if (el.getAttribute('contenteditable') !== null &&
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      const shouldCheck = value === 'true' || value === '1' || value === true;
+      if (el.checked !== shouldCheck) {
+        el.checked = shouldCheck;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      highlightField(el);
+      return;
+    } else if (el.getAttribute('contenteditable') !== null &&
         el.getAttribute('contenteditable') !== 'false') {
       el.textContent = value;
     } else if (el.tagName === 'SELECT') {
       fillSelect(el, value);
       return;
     } else {
-      // Use native input setter to work with React/Vue
-      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-        window.HTMLInputElement.prototype, 'value'
-      )?.set || Object.getOwnPropertyDescriptor(
-        window.HTMLTextAreaElement.prototype, 'value'
-      )?.set;
+      // Use native setter to work with React/Vue
+      const proto = el instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+      const nativeSetter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
 
-      if (nativeInputValueSetter) {
-        nativeInputValueSetter.call(el, value);
+      if (nativeSetter) {
+        nativeSetter.call(el, value);
       } else {
         el.value = value;
       }
@@ -152,7 +160,7 @@ const FormSeedFiller = (() => {
       if (!forceFill && hasValue(el)) continue;
 
       const value = generateValue(fieldDef);
-      if (value) {
+      if (value !== null && value !== undefined) {
         fillField(el, value);
         count++;
       }
