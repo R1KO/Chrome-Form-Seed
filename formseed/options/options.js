@@ -36,10 +36,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     await chrome.storage.sync.set({ settings });
   }
 
-  // Get current tab URL for testing
+  // Get current tab URL for testing (skip extension pages)
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab) currentTabUrl = tab.url || '';
+    const allTabs = await chrome.tabs.query({ currentWindow: true });
+    const realTab = allTabs
+      .filter(t => t.url && !t.url.startsWith('chrome://') && !t.url.startsWith('chrome-extension://'))
+      .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+    if (realTab) currentTabUrl = realTab.url;
   } catch { /* ignore */ }
 
   await loadData();
@@ -439,7 +442,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.getElementById('btn-add-field-picker').addEventListener('click', async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const allTabs = await chrome.tabs.query({ currentWindow: true });
+    const tab = allTabs
+      .filter(t => t.url && !t.url.startsWith('chrome://') && !t.url.startsWith('chrome-extension://'))
+      .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
     if (!tab) return;
     chrome.runtime.sendMessage({ action: 'injectPicker', tabId: tab.id });
   });
