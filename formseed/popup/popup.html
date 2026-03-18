@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=320">
+  <link rel="stylesheet" href="popup.css">
+  <title>FormSeed</title>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <span class="logo-icon">🌱</span>
+      <span class="logo-text">FormSeed</span>
+    </div>
+    <button id="btn-options" class="icon-btn" title="Settings">⚙</button>
+  </div>
+
+  <div class="env-bar" id="env-bar" style="display:none">
+    <span class="env-label">ENV:</span>
+    <span class="env-name" id="env-name"></span>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span>Matching Templates</span>
+      <span class="badge" id="template-count">0</span>
+    </div>
+    <div id="template-list" class="template-list">
+      <div class="empty-state" id="no-templates">No matching templates for this page</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="actions">
+    <button id="btn-smart-fill" class="btn btn-primary">
+      <span class="btn-icon">⚡</span> Fill All Fields
+    </button>
+    <button id="btn-clear" class="btn btn-secondary">
+      <span class="btn-icon">🗑</span> Clear All
+    </button>
+  </div>
+
+  <div class="controls">
+    <label class="toggle-row">
+      <span>Force Fill</span>
+      <input type="checkbox" id="toggle-force" class="toggle-input">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+
+  <div class="footer">
+    <button id="btn-pick" class="btn btn-ghost">
+      <span class="btn-icon">🎯</span> Pick Fields
+    </button>
+    <div class="field-counter" id="field-counter">
+      <span id="field-count">0</span> fields detected
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="options.css">
+  <title>FormSeed — Settings</title>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🌱</span>
+        <h1>FormSeed Settings</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-import" class="btn btn-ghost">Import JSON</button>
+        <button id="btn-export" class="btn btn-ghost">Export JSON</button>
+        <input type="file" id="file-import" accept=".json" style="display:none">
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="environments">Environments</button>
+      <button class="tab" data-tab="templates">Templates</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Environments Tab -->
+    <div class="tab-content active" id="tab-environments">
+      <div class="toolbar">
+        <input type="text" id="env-search" class="search-input" placeholder="Search environments...">
+        <button id="btn-add-env" class="btn btn-primary">+ Add Environment</button>
+      </div>
+
+      <div id="env-list" class="list"></div>
+
+      <!-- Environment Form Modal -->
+      <div id="env-modal" class="modal" style="display:none">
+        <div class="modal-content">
+          <h3 id="env-modal-title">Add Environment</h3>
+          <label>Name</label>
+          <input type="text" id="env-name" placeholder="My Project [staging]">
+          <label>Domain Pattern</label>
+          <input type="text" id="env-domain" placeholder="*.myshop.com">
+          <p class="hint">Use * for wildcard. Examples: staging.myshop.com, *.myshop.com</p>
+          <div id="env-test-result" class="test-result" style="display:none"></div>
+          <div class="modal-actions">
+            <button id="btn-env-test" class="btn btn-ghost">Test on Current Tab</button>
+            <div class="modal-actions-right">
+              <button id="btn-env-cancel" class="btn btn-secondary">Cancel</button>
+              <button id="btn-env-save" class="btn btn-primary">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Templates Tab -->
+    <div class="tab-content" id="tab-templates">
+      <div class="toolbar">
+        <input type="text" id="tpl-search" class="search-input" placeholder="Search templates...">
+        <button id="btn-add-tpl" class="btn btn-primary">+ Add Template</button>
+      </div>
+
+      <div id="tpl-list" class="list"></div>
+
+      <!-- Template Form Modal -->
+      <div id="tpl-modal" class="modal" style="display:none">
+        <div class="modal-content modal-large">
+          <h3 id="tpl-modal-title">Add Template</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Template Name</label>
+              <input type="text" id="tpl-name" placeholder="Checkout Form — UA User">
+            </div>
+            <div class="form-group">
+              <label>Page Pattern <span id="tpl-page-match" class="match-indicator"></span></label>
+              <input type="text" id="tpl-page" placeholder="/checkout/">
+              <p class="hint">Regex or string to match URL path</p>
+            </div>
+          </div>
+
+          <label>Environments</label>
+          <div id="tpl-envs" class="checkbox-group"></div>
+
+          <label>Fields</label>
+          <div id="tpl-fields" class="fields-table">
+            <div class="fields-header">
+              <span>Selector</span>
+              <span>Label</span>
+              <span>Fill Type</span>
+              <span>Value / Method</span>
+              <span></span>
+            </div>
+            <div id="tpl-fields-body" class="fields-body"></div>
+          </div>
+
+          <div class="field-actions">
+            <button id="btn-add-field-picker" class="btn btn-ghost">🎯 Add via Picker</button>
+            <button id="btn-add-field-manual" class="btn btn-ghost">+ Add Manually</button>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-tpl-cancel" class="btn btn-secondary">Cancel</button>
+            <button id="btn-tpl-save" class="btn btn-primary">Save Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="tab-settings">
+      <div class="settings-section">
+        <h3>Overlay</h3>
+        <label class="toggle-row">
+          <span>Show overlay on matching pages</span>
+          <input type="checkbox" id="setting-overlay" class="toggle-input" checked>
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label>Auto-dismiss timeout (seconds)</label>
+        <input type="number" id="setting-timeout" value="10" min="3" max="60" class="input-small">
+
+        <h3 style="margin-top:24px">Defaults</h3>
+        <label class="toggle-row">
+          <span>Force Fill by default</span>
+          <input type="checkbox" id="setting-force" class="toggle-input">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
