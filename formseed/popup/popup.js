@@ -70,7 +70,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="template-item-name">${escapeHtml(tpl.name)}</div>
           <div class="template-item-meta">${tpl.fields.length} field${tpl.fields.length !== 1 ? 's' : ''}</div>
         </div>
-        <button class="btn-fill">Fill</button>
+        <div class="template-item-actions">
+          <button class="btn-edit-tpl" title="Edit template">✏️</button>
+          <button class="btn-fill">Fill</button>
+        </div>
       `;
 
       item.querySelector('.btn-fill').addEventListener('click', () => {
@@ -78,6 +81,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           action: 'fillByTemplate',
           template: tpl,
           forceFill: toggleForce.checked
+        });
+      });
+
+      item.querySelector('.btn-edit-tpl').addEventListener('click', () => {
+        chrome.storage.local.set({ pendingAction: 'editTemplate', pendingTemplateId: tpl.id }, () => {
+          chrome.runtime.openOptionsPage();
+          window.close();
         });
       });
 

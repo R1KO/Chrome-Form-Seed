@@ -53,22 +53,21 @@ const FormSeedFiller = (() => {
    */
   function fillSelect(el, value) {
     const options = Array.from(el.options);
-    // Skip empty/placeholder options
     const validOptions = options.filter(o => o.value && !o.disabled);
     if (validOptions.length === 0) return;
 
-    // Try to find a matching option by value or text
+    const valStr = String(value).toLowerCase();
+
     let match = validOptions.find(o =>
-      o.value.toLowerCase() === value.toLowerCase() ||
-      o.textContent.trim().toLowerCase() === value.toLowerCase()
+      o.value.toLowerCase() === valStr ||
+      o.textContent.trim().toLowerCase() === valStr
     );
 
-    // If no match, pick a random valid option
     if (!match) {
       match = validOptions[Math.floor(Math.random() * validOptions.length)];
     }
 
-    el.value = match.value;
+    el.selectedIndex = match.index;
     triggerEvents(el);
     highlightField(el);
   }
@@ -156,7 +155,6 @@ const FormSeedFiller = (() => {
       const el = document.querySelector(fieldDef.selector);
       if (!el) continue;
 
-      // Skip fields that already have a value unless forceFill
       if (!forceFill && hasValue(el)) continue;
 
       const value = generateValue(fieldDef);
@@ -246,6 +244,13 @@ const FormSeedFiller = (() => {
     if (el.getAttribute('contenteditable') !== null) {
       return el.textContent.trim().length > 0;
     }
+    if (el.tagName === 'SELECT') {
+      // Select with first option selected is considered "not filled"
+      return el.selectedIndex > 0;
+    }
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      return false; // always allow filling
+    }
     return el.value && el.value.trim().length > 0;
   }
 
@@ -259,7 +264,7 @@ const FormSeedFiller = (() => {
 
     const toast = document.createElement('div');
     toast.className = 'formseed-toast';
-    toast.innerHTML = `<span class="formseed-toast-icon">🌱</span> <span>${message}</span>`;
+    toast.innerHTML = `<span class="formseed-toast-icon">[🌱]</span> <span>${message}</span>`;
     document.body.appendChild(toast);
 
     setTimeout(() => {

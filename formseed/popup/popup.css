@@ -149,8 +149,29 @@ body {
   margin-top: 2px;
 }
 
-.template-item .btn-fill {
+.template-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
+}
+
+.template-item .btn-edit-tpl {
+  background: none;
+  border: 1px solid #2a2a4a;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  line-height: 1;
+}
+
+.template-item .btn-edit-tpl:hover {
+  border-color: #00ff88;
+}
+
+.template-item .btn-fill {
   background: #00ff88;
   color: #1a1a2e;
   border: none;

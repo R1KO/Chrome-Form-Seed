@@ -551,14 +551,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ========== PENDING ACTIONS ==========
 
   const pending = await chrome.storage.local.get('pendingAction');
-  if (pending.pendingAction === 'openNewTemplate') {
-    await chrome.storage.local.remove('pendingAction');
+  if (pending.pendingAction) {
+    const action = pending.pendingAction;
+    const tplId = pending.pendingTemplateId;
+    await chrome.storage.local.remove(['pendingAction', 'pendingTemplateId']);
+
     // Switch to templates tab
     tabs.forEach(t => t.classList.remove('active'));
     tabContents.forEach(tc => tc.classList.remove('active'));
     document.querySelector('[data-tab="templates"]').classList.add('active');
     document.getElementById('tab-templates').classList.add('active');
-    openTplModal();
+
+    if (action === 'openNewTemplate') {
+      openTplModal();
+    } else if (action === 'editTemplate' && tplId) {
+      const tpl = templates.find(t => t.id === tplId);
+      if (tpl) openTplModal(tpl);
+    }
   }
 
   // ========== HELPERS ==========

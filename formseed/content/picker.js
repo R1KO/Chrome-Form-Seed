@@ -137,11 +137,31 @@ const FormSeedPicker = (() => {
   /**
    * Find the closest fillable element from a click target.
    */
+  function isPickable(el) {
+    if (el.disabled) return false;
+    if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.type === 'reset' || el.type === 'file') return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    return true;
+  }
+
   function findFillableAncestor(el) {
     let current = el;
     while (current && current !== document.body) {
+      // Label with for="id" → find the linked hidden input
+      if (current.tagName === 'LABEL' && current.htmlFor) {
+        const linked = document.getElementById(current.htmlFor);
+        if (linked && linked.matches('input') && (linked.type === 'checkbox' || linked.type === 'radio')) {
+          return linked;
+        }
+      }
+      // Label wrapping a hidden input
+      if (current.tagName === 'LABEL') {
+        const nested = current.querySelector('input[type="checkbox"], input[type="radio"]');
+        if (nested) return nested;
+      }
       if (current.matches('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) {
-        if (FormSeedFieldDetector.isFieldPickable(current)) {
+        if (isPickable(current)) {
           return current;
         }
       }
@@ -384,7 +404,7 @@ const FormSeedPicker = (() => {
     barEl.className = 'formseed-picker-bar';
     barEl.innerHTML = `
       <div class="formseed-picker-bar-info">
-        <span>🌱 FormSeed Picker</span>
+        <span>[🌱] FormSeed Picker</span>
         <span class="formseed-picker-bar-count">${pickedFields.length} fields selected</span>
       </div>
       <div class="formseed-picker-bar-actions">

@@ -47,7 +47,7 @@ const FormSeedOverlay = (() => {
     const header = document.createElement('div');
     header.className = 'formseed-overlay-header';
     header.innerHTML = `
-      <div class="formseed-overlay-title">🌱 FormSeed</div>
+      <div class="formseed-overlay-title">[🌱] FormSeed</div>
       <button class="formseed-overlay-close">&times;</button>
     `;
     overlayEl.appendChild(header);
