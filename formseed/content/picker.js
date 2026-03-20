@@ -212,6 +212,7 @@ const FormSeedPicker = (() => {
         <select id="fs-picker-filltype">
           <option value="faker" ${detection.fakerMethod ? 'selected' : ''}>Faker (random)</option>
           <option value="fixed">Fixed value</option>
+          <option value="dynamic">Dynamic (expression)</option>
         </select>
 
         <div id="fs-picker-faker-group">
@@ -223,6 +224,12 @@ const FormSeedPicker = (() => {
         <div id="fs-picker-fixed-group" style="display:none">
           <label>Fixed Value</label>
           <input type="text" id="fs-picker-value" placeholder="Enter fixed value">
+        </div>
+
+        <div id="fs-picker-dynamic-group" style="display:none">
+          <label>Expression</label>
+          <input type="text" id="fs-picker-expression" placeholder="e.g. now+30d">
+          <div class="formseed-picker-hints">now, now+30d, now-1m|DD/MM/YYYY, timestamp, uuid, random:1-100</div>
         </div>
       `}
 
@@ -245,16 +252,14 @@ const FormSeedPicker = (() => {
       const fillTypeSelect = popoverEl.querySelector('#fs-picker-filltype');
       const fakerGroup = popoverEl.querySelector('#fs-picker-faker-group');
       const fixedGroup = popoverEl.querySelector('#fs-picker-fixed-group');
+      const dynamicGroup = popoverEl.querySelector('#fs-picker-dynamic-group');
 
-      fillTypeSelect.addEventListener('change', () => {
-        if (fillTypeSelect.value === 'faker') {
-          fakerGroup.style.display = '';
-          fixedGroup.style.display = 'none';
-        } else {
-          fakerGroup.style.display = 'none';
-          fixedGroup.style.display = '';
-        }
-      });
+      function updateFillTypeUI() {
+        fakerGroup.style.display = fillTypeSelect.value === 'faker' ? '' : 'none';
+        fixedGroup.style.display = fillTypeSelect.value === 'fixed' ? '' : 'none';
+        dynamicGroup.style.display = fillTypeSelect.value === 'dynamic' ? '' : 'none';
+      }
+      fillTypeSelect.addEventListener('change', updateFillTypeUI);
 
       // Faker autocomplete
       const fakerInput = popoverEl.querySelector('#fs-picker-faker');
@@ -294,6 +299,8 @@ const FormSeedPicker = (() => {
         field.fillType = fillTypeSelect.value;
         if (field.fillType === 'faker') {
           field.fakerMethod = popoverEl.querySelector('#fs-picker-faker').value;
+        } else if (field.fillType === 'dynamic') {
+          field.expression = popoverEl.querySelector('#fs-picker-expression').value;
         } else {
           field.value = popoverEl.querySelector('#fs-picker-value').value;
         }

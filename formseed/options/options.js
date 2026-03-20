@@ -320,9 +320,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         <select data-idx="${i}" data-prop="fillType">
           <option value="faker" ${field.fillType === 'faker' ? 'selected' : ''}>Faker</option>
           <option value="fixed" ${field.fillType === 'fixed' ? 'selected' : ''}>Fixed</option>
+          <option value="dynamic" ${field.fillType === 'dynamic' ? 'selected' : ''}>Dynamic</option>
         </select>
-        <input type="text" value="${escapeAttr(field.fillType === 'faker' ? (field.fakerMethod || '') : (field.value || ''))}"
-          data-idx="${i}" data-prop="value" placeholder="${field.fillType === 'faker' ? 'e.g. internet.email' : 'Fixed value'}">
+        <input type="text" value="${escapeAttr(field.fillType === 'faker' ? (field.fakerMethod || '') : field.fillType === 'dynamic' ? (field.expression || '') : (field.value || ''))}"
+          data-idx="${i}" data-prop="value" placeholder="${field.fillType === 'faker' ? 'e.g. internet.email' : field.fillType === 'dynamic' ? 'e.g. now+30d' : 'Fixed value'}">
         <button class="btn-remove" data-idx="${i}">&times;</button>
       `;
 
@@ -339,6 +340,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           } else if (prop === 'value') {
             if (tplFields[idx].fillType === 'faker') {
               tplFields[idx].fakerMethod = input.value;
+            } else if (tplFields[idx].fillType === 'dynamic') {
+              tplFields[idx].expression = input.value;
             } else {
               tplFields[idx].value = input.value;
             }

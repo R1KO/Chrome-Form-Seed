@@ -242,6 +242,14 @@
   border-color: #00ff88;
 }
 
+.formseed-picker-hints {
+  font-size: 10px;
+  color: #666;
+  margin-top: 4px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
 .formseed-picker-popover-actions {
   display: flex;
   gap: 8px;

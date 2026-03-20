@@ -48,7 +48,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     });
   } else if (info.menuItemId === 'formseed-fill-form') {
     chrome.tabs.sendMessage(tab.id, {
-      action: 'smartFillAll',
+      action: 'smartFillForm',
       forceFill: false
     });
   }

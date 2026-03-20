@@ -100,11 +100,108 @@ const FormSeedFiller = (() => {
       return fieldDef.value || '';
     }
 
+    if (fieldDef.fillType === 'dynamic' && fieldDef.expression) {
+      return evaluateDynamic(fieldDef.expression);
+    }
+
     if (fieldDef.fillType === 'faker' && fieldDef.fakerMethod) {
       return executeFaker(fieldDef.fakerMethod);
     }
 
     return '';
+  }
+
+  /**
+   * Evaluate a dynamic expression.
+   *
+   * Date expressions:
+   *   now                → today (YYYY-MM-DD)
+   *   now+30d            → 30 days from now
+   *   now-7d             → 7 days ago
+   *   now+3m             → 3 months from now
+   *   now-1y             → 1 year ago
+   *   now+30d|DD/MM/YYYY → with custom format
+   *   now|datetime       → ISO datetime (YYYY-MM-DDTHH:mm)
+   *   now|time           → HH:mm
+   *
+   * Other:
+   *   timestamp          → Unix timestamp (seconds)
+   *   uuid               → UUID v4
+   *   random:100-999     → random integer in range
+   */
+  function evaluateDynamic(expr) {
+    expr = expr.trim();
+
+    // UUID
+    if (expr === 'uuid') {
+      return crypto.randomUUID();
+    }
+
+    // Unix timestamp
+    if (expr === 'timestamp') {
+      return String(Math.floor(Date.now() / 1000));
+    }
+
+    // Random number: random:min-max
+    const randomMatch = expr.match(/^random:(\d+)-(\d+)$/);
+    if (randomMatch) {
+      const min = parseInt(randomMatch[1]);
+      const max = parseInt(randomMatch[2]);
+      return String(Math.floor(Math.random() * (max - min + 1)) + min);
+    }
+
+    // Date expressions: now, now+30d, now-1m, now+1y, with optional |format
+    const dateMatch = expr.match(/^now(?:([+-])(\d+)([dmy]))?(?:\|(.+))?$/i);
+    if (dateMatch) {
+      const date = new Date();
+      const sign = dateMatch[1];
+      const amount = parseInt(dateMatch[2]) || 0;
+      const unit = dateMatch[3]?.toLowerCase();
+      const format = dateMatch[4];
+
+      if (sign && amount && unit) {
+        const mult = sign === '+' ? 1 : -1;
+        if (unit === 'd') date.setDate(date.getDate() + mult * amount);
+        else if (unit === 'm') date.setMonth(date.getMonth() + mult * amount);
+        else if (unit === 'y') date.setFullYear(date.getFullYear() + mult * amount);
+      }
+
+      return formatDate(date, format);
+    }
+
+    return expr;
+  }
+
+  /**
+   * Format a Date object.
+   * Supported formats: YYYY-MM-DD (default), DD/MM/YYYY, MM/DD/YYYY,
+   * DD.MM.YYYY, datetime, time, iso
+   */
+  function formatDate(date, format) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    const ss = String(date.getSeconds()).padStart(2, '0');
+
+    if (!format) return `${y}-${m}-${d}`;
+
+    switch (format) {
+      case 'DD/MM/YYYY': return `${d}/${m}/${y}`;
+      case 'MM/DD/YYYY': return `${m}/${d}/${y}`;
+      case 'DD.MM.YYYY': return `${d}.${m}.${y}`;
+      case 'YYYY/MM/DD': return `${y}/${m}/${d}`;
+      case 'datetime':   return `${y}-${m}-${d}T${hh}:${mm}`;
+      case 'time':       return `${hh}:${mm}`;
+      case 'iso':        return date.toISOString();
+      case 'timestamp':  return String(Math.floor(date.getTime() / 1000));
+      default:
+        // Custom: replace tokens
+        return format
+          .replace('YYYY', y).replace('MM', m).replace('DD', d)
+          .replace('hh', hh).replace('mm', mm).replace('ss', ss);
+    }
   }
 
   /**
@@ -169,11 +266,11 @@ const FormSeedFiller = (() => {
   }
 
   /**
-   * Smart fill all detected fields without a template.
+   * Smart fill detected fields within a root element.
    * Returns number of filled fields.
    */
-  function smartFillAll(forceFill = false) {
-    const fields = FormSeedFieldDetector.getAllFields();
+  function smartFill(root = document, forceFill = false) {
+    const fields = FormSeedFieldDetector.getAllFields(root);
     let count = 0;
 
     for (const el of fields) {
@@ -189,6 +286,19 @@ const FormSeedFiller = (() => {
 
     showToast(`Smart-filled ${count} field${count !== 1 ? 's' : ''}`);
     return count;
+  }
+
+  function smartFillAll(forceFill = false) {
+    return smartFill(document, forceFill);
+  }
+
+  /**
+   * Smart fill fields within the form that was right-clicked.
+   * Falls back to all fields if no parent form found.
+   */
+  function smartFillForm(forceFill = false) {
+    const form = lastRightClickedEl?.closest('form') || document;
+    return smartFill(form, forceFill);
   }
 
   /**
@@ -289,6 +399,12 @@ const FormSeedFiller = (() => {
           });
           break;
 
+        case 'smartFillForm':
+          sendResponse({
+            count: smartFillForm(message.forceFill)
+          });
+          break;
+
         case 'clearAll':
           sendResponse({ count: clearAll() });
           break;
@@ -328,9 +444,11 @@ const FormSeedFiller = (() => {
       fillField,
       fillByTemplate,
       smartFillAll,
+      smartFillForm,
       clearAll,
       fillRightClickedField,
       executeFaker,
+      evaluateDynamic,
       generateValue,
       showToast,
       hasValue
@@ -341,6 +459,7 @@ const FormSeedFiller = (() => {
     fillField,
     fillByTemplate,
     smartFillAll,
+    smartFillForm,
     clearAll,
     fillRightClickedField,
     executeFaker,
